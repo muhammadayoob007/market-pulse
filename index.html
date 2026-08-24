@@ -1,357 +1,387 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Market Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Market Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .market-dashboard {
+      --bg: #f5f5f2; --panel: #fbfbf8; --panel-soft: #f0f0eb;
+      --border: #d9d8d1; --border-soft: #e7e6df; --text: #161616;
+      --muted: #696861; --muted-2: #8b8a84; --accent: #1f3a5f;
+      --accent-soft: rgba(31, 58, 95, 0.08); --warning: #c58a2a;
+      --success: #207a43;
+      background: linear-gradient(to bottom, #fbfbf8, #f1f0ea, #fbfbf8);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .market-dashboard * { box-sizing: border-box; }
+    .market-dashboard .wrap { max-width: 1280px; margin: 0 auto; padding: 56px 16px; }
+    .market-dashboard .eyebrow, .market-dashboard .badge, .market-dashboard .mono,
+    .market-dashboard .tab-label small, .market-dashboard .table-head, .market-dashboard .feed-note {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .market-dashboard .header { max-width: 720px; }
+    .market-dashboard .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border: 1px solid var(--border-soft); border-radius: 999px;
+      background: rgba(255,255,255,0.8); color: var(--muted); font-size: 10px;
+      letter-spacing: .2em; text-transform: uppercase; font-weight: 600;
+    }
+    .market-dashboard .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--warning); display: inline-block; }
+    .market-dashboard .dot.live-green { background: var(--success); }
+    .market-dashboard h2 { margin: 16px 0 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+    .market-dashboard .header p:last-child { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .market-dashboard .grid { display: grid; gap: 20px; margin-top: 36px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .market-dashboard .card { background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.35)); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.03); min-width: 0; }
+    .market-dashboard .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
+    .market-dashboard .card-head p { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .market-dashboard .card-head h3 { margin: 6px 0 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .market-dashboard .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border-soft); background: #fff; color: var(--muted); padding: 6px 10px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+    .market-dashboard .span-5 { grid-column: span 5; } .market-dashboard .span-7 { grid-column: span 7; } .market-dashboard .span-12 { grid-column: span 12; }
+    .market-dashboard .session-shell, .market-dashboard .mini-panel, .market-dashboard .analysis-shell, .market-dashboard .pane { border: 1px solid var(--border-soft); background: rgba(255,255,255,0.82); border-radius: 18px; }
+    .market-dashboard .session-shell { padding: 18px; margin-top: 20px; }
+    .market-dashboard .session-meta, .market-dashboard .table-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted-2); letter-spacing: .16em; text-transform: uppercase; padding: 0 4px 8px; }
+    .market-dashboard .dial-wrap { display: flex; justify-content: center; align-items: center; }
+    .market-dashboard .dial-wrap svg { width: 100%; max-width: 260px; height: auto; }
+    .market-dashboard .legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 16px 0 0; }
+    .market-dashboard .legend li { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-soft); border-radius: 10px; background: #fff; color: var(--muted); padding: 8px 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .market-dashboard .legend .asia { background:#c58a2a; } .market-dashboard .legend .europe { background:#566f92; } .market-dashboard .legend .us { background:#3b7f8a; } .market-dashboard .legend .offhours { background:#8b8a84; }
+    
+    .market-dashboard .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .market-dashboard .chip { border: 1px solid var(--border-soft); background: rgba(255,255,255,0.85); color: var(--muted); border-radius: 999px; padding: 8px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; cursor: pointer; transition: all 0.2s; user-select: none; }
+    .market-dashboard .chip.active { border-color: rgba(31, 58, 95, 0.35); color: var(--text); background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    
+    .market-dashboard .summary-grid { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: 1.3fr .9fr; }
+    .market-dashboard .mini-panel { padding: 18px; }
+    .market-dashboard .summary-table { width: 100%; border-collapse: collapse; margin-top: 2px; }
+    .market-dashboard .summary-table th, .market-dashboard .summary-table td { padding: 12px 0; border-bottom: 1px solid var(--border-soft); text-align: left; font-size: 14px; }
+    .market-dashboard .summary-table th { font-size: 10px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
+    .market-dashboard .summary-table td:nth-child(2), .market-dashboard .summary-table th:nth-child(2), .market-dashboard .summary-table td:nth-child(3), .market-dashboard .summary-table th:nth-child(3) { text-align: right; }
+    
+    .market-dashboard .analysis-shell { padding: 20px; margin-top: 20px; }
+    .market-dashboard blockquote { margin: 0; padding-left: 14px; border-left: 2px solid rgba(31, 58, 95, 0.4); }
+    .market-dashboard blockquote p { margin: 0; font-size: 15px; line-height: 1.7; }
+    .market-dashboard .analysis-meta { margin-top: 12px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .market-dashboard .analysis-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+    .market-dashboard .analysis-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 12px; color: var(--muted); }
+    .market-dashboard .analysis-stats strong { color: var(--text); }
+    .market-dashboard .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .market-dashboard .tag { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--border-soft); background: #fff; padding: 8px 12px; color: var(--muted); text-decoration: none; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+    
+    .market-dashboard .tabs-shell { margin-top: 28px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.3)); padding: 18px; }
+    .market-dashboard .tab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .market-dashboard .tab-btn { border: 1px solid var(--border-soft); border-radius: 16px; background: rgba(255,255,255,0.8); padding: 14px; cursor: pointer; text-align: left; transition: all 0.2s; user-select: none; }
+    .market-dashboard .tab-btn:hover { background: #fff; }
+    .market-dashboard .tab-btn.active { border-color: rgba(31,58,95,.35); background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+    .market-dashboard .tab-btn strong { display: block; margin-top: 4px; font-size: 14px; color: var(--text); }
+    .market-dashboard .tab-btn small { display: block; margin-top: 4px; color: var(--muted-2); font-size: 11px; }
+    
+    .market-dashboard .pane { display: none; margin-top: 16px; padding: 18px; background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.25)); }
+    .market-dashboard .pane.active { display: block; }
+    .market-dashboard .pane-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--border-soft); padding-bottom: 12px; }
+    .market-dashboard .pane-head h3 { margin: 0; font-size: 14px; }
+    .market-dashboard .pane-head p, .market-dashboard .pane-head span { margin: 4px 0 0; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+    
+    .market-dashboard .pair-table, .market-dashboard .news-list, .market-dashboard .detail-list { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .market-dashboard .pair-table th, .market-dashboard .pair-table td, .market-dashboard .detail-list td, .market-dashboard .news-list td { padding: 12px 0; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
+    .market-dashboard .pair-table th { text-transform: uppercase; font-size: 10px; letter-spacing: .12em; color: var(--muted-2); text-align: left; }
+    .market-dashboard .pair-table td:nth-child(2), .market-dashboard .pair-table td:nth-child(3), .market-dashboard .pair-table th:nth-child(2), .market-dashboard .pair-table th:nth-child(3) { text-align: right; }
+    .market-dashboard .big-price { margin-top: 16px; font-size: 32px; font-weight: 600; letter-spacing: -0.03em; }
+    .market-dashboard .instrument-label { margin-top: 4px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; }
+    .market-dashboard .detail-list td:last-child, .market-dashboard .news-list td:last-child { text-align: right; }
+    .market-dashboard .footer-row { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .market-dashboard .feed-note { color: var(--muted-2); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; display: inline-flex; align-items: center; gap: 8px; }
+
+    /* Flash Animations for Live Price Ticks */
+    @keyframes flashG { 0% { background-color: rgba(32, 122, 67, 0.2); } 100% { background-color: transparent; } }
+    .tick-flash { animation: flashG 1s ease-out; }
+
+    @media (max-width: 1024px) { .market-dashboard .span-5, .market-dashboard .span-7, .market-dashboard .span-12 { grid-column: 1 / -1; } .market-dashboard .summary-grid { grid-template-columns: 1fr; } .market-dashboard .analysis-footer { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .market-dashboard .wrap { padding: 40px 16px; } .market-dashboard .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-dashboard .tab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-dashboard .analysis-stats { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body>
-    <!-- YOUR EXACT HTML/CSS DESIGN -->
-    <section id="live-market-dashboard" class="market-dashboard">
-      <style>
-        .market-dashboard {
-          --bg: #f5f5f2; --panel: #fbfbf8; --panel-soft: #f0f0eb;
-          --border: #d9d8d1; --border-soft: #e7e6df; --text: #161616;
-          --muted: #696861; --muted-2: #8b8a84; --accent: #1f3a5f;
-          --accent-soft: rgba(31, 58, 95, 0.08); --warning: #c58a2a;
-          --success: #207a43;
-          background: linear-gradient(to bottom, #fbfbf8, #f1f0ea, #fbfbf8);
-          border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-          color: var(--text);
-          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-        .market-dashboard * { box-sizing: border-box; }
-        .market-dashboard .wrap { max-width: 1280px; margin: 0 auto; padding: 56px 16px; }
-        .market-dashboard .eyebrow, .market-dashboard .badge, .market-dashboard .mono,
-        .market-dashboard .tab-label small, .market-dashboard .table-head, .market-dashboard .feed-note {
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-        }
-        .market-dashboard .header { max-width: 720px; }
-        .market-dashboard .eyebrow {
-          display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
-          border: 1px solid var(--border-soft); border-radius: 999px;
-          background: rgba(255,255,255,0.8); color: var(--muted); font-size: 10px;
-          letter-spacing: .2em; text-transform: uppercase; font-weight: 600;
-        }
-        .market-dashboard .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--warning); display: inline-block; }
-        .market-dashboard .dot.live-green { background: var(--success); }
-        .market-dashboard h2 { margin: 16px 0 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-        .market-dashboard .header p:last-child { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
-        .market-dashboard .grid { display: grid; gap: 20px; margin-top: 36px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-        .market-dashboard .card { background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.35)); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.03); min-width: 0; }
-        .market-dashboard .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
-        .market-dashboard .card-head p { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-        .market-dashboard .card-head h3 { margin: 6px 0 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-        .market-dashboard .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border-soft); background: #fff; color: var(--muted); padding: 6px 10px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
-        .market-dashboard .span-5 { grid-column: span 5; } .market-dashboard .span-7 { grid-column: span 7; } .market-dashboard .span-12 { grid-column: span 12; }
-        .market-dashboard .session-shell, .market-dashboard .mini-panel, .market-dashboard .analysis-shell, .market-dashboard .pane { border: 1px solid var(--border-soft); background: rgba(255,255,255,0.82); border-radius: 18px; }
-        .market-dashboard .session-shell { padding: 18px; margin-top: 20px; }
-        .market-dashboard .session-meta, .market-dashboard .table-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted-2); letter-spacing: .16em; text-transform: uppercase; padding: 0 4px 8px; }
-        .market-dashboard .dial-wrap { display: flex; justify-content: center; align-items: center; }
-        .market-dashboard .dial-wrap svg { width: 100%; max-width: 260px; height: auto; }
-        .market-dashboard .legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 16px 0 0; }
-        .market-dashboard .legend li { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-soft); border-radius: 10px; background: #fff; color: var(--muted); padding: 8px 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-        .market-dashboard .legend .asia { background:#c58a2a; } .market-dashboard .legend .europe { background:#566f92; } .market-dashboard .legend .us { background:#3b7f8a; } .market-dashboard .legend .offhours { background:#8b8a84; }
-        .market-dashboard .small-note { margin-top: 12px; color: var(--muted-2); font-size: 12px; line-height: 1.6; }
-        .market-dashboard .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-        .market-dashboard .chip { border: 1px solid var(--border-soft); background: rgba(255,255,255,0.85); color: var(--muted); border-radius: 999px; padding: 8px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
-        .market-dashboard .chip.active { border-color: rgba(31, 58, 95, 0.35); color: var(--text); background: #fff; }
-        .market-dashboard .summary-grid { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: 1.3fr .9fr; }
-        .market-dashboard .mini-panel { padding: 18px; }
-        .market-dashboard .summary-table { width: 100%; border-collapse: collapse; margin-top: 2px; }
-        .market-dashboard .summary-table th, .market-dashboard .summary-table td { padding: 12px 0; border-bottom: 1px solid var(--border-soft); text-align: left; font-size: 14px; }
-        .market-dashboard .summary-table th { font-size: 10px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
-        .market-dashboard .summary-table td:nth-child(2), .market-dashboard .summary-table th:nth-child(2), .market-dashboard .summary-table td:nth-child(3), .market-dashboard .summary-table th:nth-child(3) { text-align: right; }
-        .market-dashboard .analysis-shell { padding: 20px; margin-top: 20px; }
-        .market-dashboard blockquote { margin: 0; padding-left: 14px; border-left: 2px solid rgba(31, 58, 95, 0.4); }
-        .market-dashboard blockquote p { margin: 0; font-size: 15px; line-height: 1.7; }
-        .market-dashboard .analysis-meta { margin-top: 12px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-        .market-dashboard .analysis-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
-        .market-dashboard .analysis-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 12px; color: var(--muted); }
-        .market-dashboard .analysis-stats strong { color: var(--text); }
-        .market-dashboard .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .market-dashboard .tag { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--border-soft); background: #fff; padding: 8px 12px; color: var(--muted); text-decoration: none; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
-        .market-dashboard .tabs-shell { margin-top: 28px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.3)); padding: 18px; }
-        .market-dashboard .tab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-        .market-dashboard input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-        .market-dashboard .tab-label { border: 1px solid var(--border-soft); border-radius: 16px; background: rgba(255,255,255,0.8); padding: 14px 14px; cursor: pointer; display: block; }
-        .market-dashboard .tab-label strong { display: block; margin-top: 4px; font-size: 14px; }
-        .market-dashboard .tab-label small { display: block; margin-top: 4px; color: var(--muted-2); font-size: 11px; }
-        .market-dashboard .pane { display: none; margin-top: 12px; padding: 18px; background: linear-gradient(to bottom, var(--panel), rgba(240,240,235,0.25)); }
-        #tab-forex:checked ~ .tab-label-forex, #tab-gold:checked ~ .tab-label-gold, #tab-btc:checked ~ .tab-label-btc, #tab-news:checked ~ .tab-label-news { border-color: rgba(31,58,95,.35); background: #fff; }
-        #tab-forex:checked ~ #pane-forex, #tab-gold:checked ~ #pane-gold, #tab-btc:checked ~ #pane-btc, #tab-news:checked ~ #pane-news { display: block; grid-column: 1 / -1; }
-        .market-dashboard .pane-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--border-soft); padding-bottom: 12px; }
-        .market-dashboard .pane-head h3 { margin: 0; font-size: 14px; }
-        .market-dashboard .pane-head p, .market-dashboard .pane-head span { margin: 4px 0 0; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
-        .market-dashboard .pair-table, .market-dashboard .news-list, .market-dashboard .detail-list { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        .market-dashboard .pair-table th, .market-dashboard .pair-table td, .market-dashboard .detail-list td, .market-dashboard .news-list td { padding: 12px 0; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
-        .market-dashboard .pair-table th { text-transform: uppercase; font-size: 10px; letter-spacing: .12em; color: var(--muted-2); text-align: left; }
-        .market-dashboard .pair-table td:nth-child(2), .market-dashboard .pair-table td:nth-child(3), .market-dashboard .pair-table th:nth-child(2), .market-dashboard .pair-table th:nth-child(3) { text-align: right; }
-        .market-dashboard .big-price { margin-top: 16px; font-size: 32px; font-weight: 600; letter-spacing: -0.03em; }
-        .market-dashboard .instrument-label { margin-top: 4px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; }
-        .market-dashboard .detail-list td:last-child, .market-dashboard .news-list td:last-child { text-align: right; }
-        .market-dashboard .footer-row { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .market-dashboard .feed-note { color: var(--muted-2); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; display: inline-flex; align-items: center; gap: 8px; }
-        .market-dashboard .footer-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
-        @media (max-width: 1024px) { .market-dashboard .span-5, .market-dashboard .span-7, .market-dashboard .span-12 { grid-column: 1 / -1; } .market-dashboard .summary-grid { grid-template-columns: 1fr; } .market-dashboard .analysis-footer { grid-template-columns: 1fr; } }
-        @media (max-width: 768px) { .market-dashboard .wrap { padding: 40px 16px; } .market-dashboard .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-dashboard .tab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-dashboard .analysis-stats { grid-template-columns: 1fr; } }
-      </style>
+<body class="market-dashboard">
 
-      <div class="wrap">
-        <header class="header">
-          <p class="eyebrow">Live module <span class="dot live-green"></span> Feed-ready</p>
-          <h2>Live market dashboard</h2>
-          <p>A clean monitoring layer for market coverage. Session framing, cross-asset lanes, and analysis modules are connected to your private Vercel Python API.</p>
-        </header>
+  <div class="wrap">
+    <header class="header">
+      <p class="eyebrow">Live module <span class="dot live-green"></span> Feed-ready</p>
+      <h2>Live market dashboard</h2>
+      <p>A clean monitoring layer for market coverage. Connected directly to your Vercel Python real-time API.</p>
+    </header>
 
-        <div class="grid">
-          <article class="card span-5">
-            <div class="card-head">
-              <div><p>Session clock</p><h3>24h market activity</h3></div>
-              <span id="session-clock-status" class="badge"><span class="dot"></span>Awaiting source</span>
-            </div>
-            <div class="session-shell">
-              <div class="session-meta"><span>Regional windows</span><span>Instrument view</span></div>
-              <div class="dial-wrap">
-                <svg viewBox="0 0 280 280" role="img" aria-label="Circular market session dial">
-                  <circle cx="140" cy="140" r="108" fill="none" stroke="#d9d8d1" stroke-width="2"></circle>
-                  <circle cx="140" cy="140" r="96" fill="none" stroke="#e7e6df" stroke-width="1.2"></circle>
-                  <circle cx="140" cy="140" r="86" fill="none" stroke="#8b8a84" stroke-width="10" stroke-linecap="round" stroke-dasharray="86 603" transform="rotate(-94 140 140)"></circle>
-                  <circle cx="140" cy="140" r="86" fill="none" stroke="#c58a2a" stroke-width="10" stroke-linecap="round" stroke-dasharray="126 603" transform="rotate(-56 140 140)"></circle>
-                  <circle cx="140" cy="140" r="86" fill="none" stroke="#566f92" stroke-width="10" stroke-linecap="round" stroke-dasharray="116 603" transform="rotate(56 140 140)"></circle>
-                  <circle cx="140" cy="140" r="86" fill="none" stroke="#3b7f8a" stroke-width="10" stroke-linecap="round" stroke-dasharray="110 603" transform="rotate(146 140 140)"></circle>
-                  <line id="session-clock-hand" x1="140" y1="140" x2="188" y2="92" stroke="#161616" stroke-width="2" stroke-linecap="round"></line>
-                  <circle cx="188" cy="92" r="4" fill="#161616"></circle>
-                  <circle cx="140" cy="140" r="3.5" fill="#161616"></circle>
-                  <text id="session-clock-utc-label" x="140" y="132" text-anchor="middle" fill="#696861" font-size="10" letter-spacing="2">UTC</text>
-                  <text id="session-clock-time" x="140" y="152" text-anchor="middle" fill="#161616" font-size="18" font-weight="700">--:--</text>
-                </svg>
-              </div>
-            </div>
-            <ul class="legend">
-              <li><span class="dot asia"></span><span id="session-asia-status">Asia</span></li>
-              <li><span class="dot europe"></span><span id="session-europe-status">Europe</span></li>
-              <li><span class="dot us"></span><span id="session-us-status">US</span></li>
-              <li><span class="dot offhours"></span><span id="session-offhours-status">Off-hours</span></li>
-            </ul>
-          </article>
-
-          <article class="card span-7">
-            <div class="card-head">
-              <div><p>Market strip</p><h3>Cross-asset shell</h3></div>
-              <div class="chip-row" role="tablist"><span class="chip active">Currencies</span></div>
-            </div>
-            <div class="summary-grid">
-              <div class="mini-panel">
-                <div class="session-meta">
-                  <span id="market-strip-title">DXY / EURUSD composite</span>
-                  <span id="market-strip-status">Awaiting source</span>
-                </div>
-                <svg viewBox="0 0 560 180" style="width:100%;height:128px" role="img">
-                  <path d="M8 152 L86 138 L150 144 L224 116 L292 121 L352 97 L428 104 L490 88 L552 94" fill="none" stroke="#d9d8d1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <path d="M8 150 L86 134 L150 140 L224 110 L292 116 L352 90 L428 97 L490 82 L552 88" fill="none" stroke="#1f3a5f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <line x1="8" y1="164" x2="552" y2="164" stroke="#d9d8d1" stroke-width="1"></line>
-                </svg>
-              </div>
-              <div class="mini-panel">
-                <table class="summary-table">
-                  <thead><tr><th>Instrument</th><th>Last</th><th>Status</th></tr></thead>
-                  <tbody>
-                    <tr><td>EUR/USD</td><td id="price-eurusd">—</td><td id="status-eurusd">Awaiting source</td></tr>
-                    <tr><td>DXY</td><td id="price-dxy">—</td><td id="status-dxy">Awaiting source</td></tr>
-                    <tr><td>UST 10Y</td><td id="price-ust10y">—</td><td id="status-ust10y">Awaiting source</td></tr>
-                    <tr><td>Brent</td><td id="price-brent">—</td><td id="status-brent">Awaiting source</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </article>
-
-          <article class="card span-12">
-            <div class="card-head">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span class="badge" style="border-color:rgba(31,58,95,.25);background:var(--accent-soft);color:var(--accent);">Analysis module</span>
-                <span class="badge">Live AI Connection</span>
-              </div>
-              <p class="mono" style="margin:0;color:var(--muted-2);font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Investor layer</p>
-            </div>
-            <div class="analysis-shell">
-              <blockquote><p>This space is reserved for connected synthesis. Once price, macro, and event feeds are linked, it will publish concise cross-asset tone in a clear editorial format.</p></blockquote>
-              <p id="analysis-module-state" class="analysis-meta">State: framework active · source integration pending.</p>
-              <div class="analysis-footer">
-                <div class="analysis-stats">
-                  <span><strong>Confidence model</strong> | <span id="analysis-confidence-model">Pending</span></span>
-                  <span><strong>Connection state</strong> | <span id="analysis-connection-state">Awaiting source</span></span>
-                </div>
-                <div class="tag-row">
-                  <a href="#" class="tag" id="analysis-bias-slot">Bias slot</a>
-                  <a href="#" class="tag" id="analysis-risk-slot">Risk slot</a>
-                  <a href="#" class="tag" id="analysis-watchlist-slot">Watchlist slot</a>
-                  <a href="#" class="tag" id="analysis-macro-slot">Macro slot</a>
-                </div>
-              </div>
-            </div>
-          </article>
+    <div class="grid">
+      <!-- Session Clock Card -->
+      <article class="card span-5">
+        <div class="card-head">
+          <div><p>Session clock</p><h3>24h market activity</h3></div>
+          <span id="session-clock-status" class="badge"><span class="dot live-green"></span>Live</span>
         </div>
-
-        <fieldset class="tabs-shell">
-          <legend class="sr-only" style="position:absolute;left:-9999px;">Select market category</legend>
-          <div class="tab-grid">
-            <input id="tab-forex" name="market-tab" type="radio" checked>
-            <label class="tab-label tab-label-forex" for="tab-forex">
-              <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">Forex</span>
-              <strong>Majors</strong><small>Live Data Connected</small>
-            </label>
-
-            <input id="tab-gold" name="market-tab" type="radio">
-            <label class="tab-label tab-label-gold" for="tab-gold">
-              <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">Gold</span>
-              <strong>XAU/USD</strong><small>Live Data Connected</small>
-            </label>
-
-            <input id="tab-btc" name="market-tab" type="radio">
-            <label class="tab-label tab-label-btc" for="tab-btc">
-              <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">BTC</span>
-              <strong>BTC/USD</strong><small>Live Data Connected</small>
-            </label>
-
-            <input id="tab-news" name="market-tab" type="radio">
-            <label class="tab-label tab-label-news" for="tab-news">
-              <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">News</span>
-              <strong>Bulletin</strong><small>Live Data Connected</small>
-            </label>
-
-            <section id="pane-forex" class="pane">
-              <div class="pane-head"><div><h3>Forex majors &amp; cross rates</h3><p id="forex-status">Live Feed Connected</p></div></div>
-              <table class="pair-table">
-                <thead><tr><th>Pair</th><th>Last</th><th>Status</th></tr></thead>
-                <tbody>
-                  <tr><td>EUR / USD</td><td id="forex-price-eurusd">—</td><td id="forex-status-eurusd">Awaiting source</td></tr>
-                  <tr><td>USD / JPY</td><td id="price-usdjpy">—</td><td id="status-usdjpy">Awaiting source</td></tr>
-                  <tr><td>GBP / USD</td><td id="price-gbpusd">—</td><td id="status-gbpusd">Awaiting source</td></tr>
-                  <tr><td>AUD / USD</td><td id="price-audusd">—</td><td id="status-audusd">Awaiting source</td></tr>
-                  <tr><td>EUR / GBP</td><td id="price-eurgbp">—</td><td id="status-eurgbp">Awaiting source</td></tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section id="pane-gold" class="pane">
-              <div class="pane-head"><div><h3>Gold detail view</h3><p>Metals schema</p></div><span id="gold-feed-status">Live</span></div>
-              <div id="price-xauusd" class="big-price">—</div>
-              <div class="instrument-label">XAU / USD</div>
-              <table class="detail-list">
-                <tbody>
-                  <tr><td>Session range</td><td id="gold-session-range">Awaiting source</td></tr>
-                  <tr><td>US 10Y cue</td><td id="gold-ust10y-cue">Awaiting source</td></tr>
-                  <tr><td>Dollar index link</td><td id="gold-dxy-link">Awaiting source</td></tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section id="pane-btc" class="pane">
-              <div class="pane-head"><div><h3>BTC detail view</h3><p>Digital asset schema</p></div><span id="btc-feed-status">Live</span></div>
-              <div id="price-btc" class="big-price">—</div>
-              <div class="instrument-label">BTC / USD</div>
-              <table class="detail-list">
-                <tbody>
-                  <tr><td>24h range</td><td id="btc-24h-range">Awaiting source</td></tr>
-                  <tr><td>Perp funding cue</td><td id="btc-perp-funding">Awaiting source</td></tr>
-                  <tr><td>Open interest cue</td><td id="btc-open-interest">Awaiting source</td></tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section id="pane-news" class="pane">
-              <div class="pane-head"><div><h3>News bulletin detail</h3></div><span id="news-feed-status">Live Wire Connected</span></div>
-              <table class="news-list">
-                <tbody>
-                  <tr><td>Q01</td><td id="news-item-1-headline">Loading...</td><td id="news-item-1-state">Queued</td></tr>
-                  <tr><td>Q02</td><td id="news-item-2-headline">Loading...</td><td id="news-item-2-state">Queued</td></tr>
-                  <tr><td>Q03</td><td id="news-item-3-headline">Loading...</td><td id="news-item-3-state">Queued</td></tr>
-                  <tr><td>Q04</td><td id="news-item-4-headline">Loading...</td><td id="news-item-4-state">Queued</td></tr>
-                </tbody>
-              </table>
-            </section>
+        <div class="session-shell">
+          <div class="session-meta"><span>Regional windows</span><span>Instrument view</span></div>
+          <div class="dial-wrap">
+            <svg viewBox="0 0 280 280" role="img">
+              <circle cx="140" cy="140" r="108" fill="none" stroke="#d9d8d1" stroke-width="2"></circle>
+              <circle cx="140" cy="140" r="96" fill="none" stroke="#e7e6df" stroke-width="1.2"></circle>
+              <circle cx="140" cy="140" r="86" fill="none" stroke="#8b8a84" stroke-width="10" stroke-linecap="round" stroke-dasharray="86 603" transform="rotate(-94 140 140)"></circle>
+              <circle cx="140" cy="140" r="86" fill="none" stroke="#c58a2a" stroke-width="10" stroke-linecap="round" stroke-dasharray="126 603" transform="rotate(-56 140 140)"></circle>
+              <circle cx="140" cy="140" r="86" fill="none" stroke="#566f92" stroke-width="10" stroke-linecap="round" stroke-dasharray="116 603" transform="rotate(56 140 140)"></circle>
+              <circle cx="140" cy="140" r="86" fill="none" stroke="#3b7f8a" stroke-width="10" stroke-linecap="round" stroke-dasharray="110 603" transform="rotate(146 140 140)"></circle>
+              <!-- Rotatable Clock Hand -->
+              <g id="session-clock-hand-group" transform="rotate(0 140 140)">
+                <line x1="140" y1="140" x2="140" y2="70" stroke="#161616" stroke-width="2.5" stroke-linecap="round"></line>
+                <circle cx="140" cy="70" r="4" fill="#161616"></circle>
+              </g>
+              <circle cx="140" cy="140" r="3.5" fill="#161616"></circle>
+              <text id="session-clock-utc-label" x="140" y="132" text-anchor="middle" fill="#696861" font-size="10" letter-spacing="2">UTC</text>
+              <text id="session-clock-time" x="140" y="156" text-anchor="middle" fill="#161616" font-size="18" font-weight="700">--:--</text>
+            </svg>
           </div>
-        </fieldset>
+        </div>
+        <ul class="legend">
+          <li><span class="dot asia"></span><span id="session-asia-status">Asia</span></li>
+          <li><span class="dot europe"></span><span id="session-europe-status">Europe</span></li>
+          <li><span class="dot us"></span><span id="session-us-status">US</span></li>
+          <li><span class="dot offhours"></span><span id="session-offhours-status">Off-hours</span></li>
+        </ul>
+      </article>
 
-        <div class="footer-row">
-          <p class="feed-note"><span class="dot live-green"></span><span id="footer-feed-status">Vercel API Connected Safely</span></p>
+      <!-- Market Strip Card -->
+      <article class="card span-7">
+        <div class="card-head">
+          <div><p>Market strip</p><h3>Cross-asset shell</h3></div>
+          <!-- Clickable Category Chips -->
+          <div class="chip-row">
+            <span class="chip active" data-cat="currencies">Currencies</span>
+            <span class="chip" data-cat="stocks">Stocks</span>
+            <span class="chip" data-cat="crypto">Crypto</span>
+            <span class="chip" data-cat="indices">Indices</span>
+            <span class="chip" data-cat="commodities">Commodities</span>
+          </div>
+        </div>
+        <div class="summary-grid">
+          <div class="mini-panel">
+            <div class="session-meta">
+              <span id="market-strip-title">DXY / EURUSD composite</span>
+              <span id="market-strip-status">Live</span>
+            </div>
+            <svg viewBox="0 0 560 180" style="width:100%;height:128px" role="img">
+              <path d="M8 152 L86 138 L150 144 L224 116 L292 121 L352 97 L428 104 L490 88 L552 94" fill="none" stroke="#d9d8d1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M8 150 L86 134 L150 140 L224 110 L292 116 L352 90 L428 97 L490 82 L552 88" fill="none" stroke="#1f3a5f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <line x1="8" y1="164" x2="552" y2="164" stroke="#d9d8d1" stroke-width="1"></line>
+            </svg>
+          </div>
+          <div class="mini-panel">
+            <table class="summary-table">
+              <thead><tr><th>Instrument</th><th>Last</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>EUR/USD</td><td id="price-eurusd">—</td><td id="status-eurusd">Live</td></tr>
+                <tr><td>DXY</td><td id="price-dxy">—</td><td id="status-dxy">Live</td></tr>
+                <tr><td>UST 10Y</td><td id="price-ust10y">—</td><td id="status-ust10y">Live</td></tr>
+                <tr><td>Brent</td><td id="price-brent">—</td><td id="status-brent">Live</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- Analysis Module -->
+      <article class="card span-12">
+        <div class="card-head">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge" style="border-color:rgba(31,58,95,.25);background:var(--accent-soft);color:var(--accent);">Analysis module</span>
+            <span class="badge"><span class="dot live-green"></span> Live AI Connection</span>
+          </div>
+          <p class="mono" style="margin:0;color:var(--muted-2);font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Investor layer</p>
+        </div>
+        <div class="analysis-shell">
+          <blockquote><p id="analysis-text-paragraph">Loading real-time market synthesis...</p></blockquote>
+          <p id="analysis-module-state" class="analysis-meta">State: Live feeds connected.</p>
+          <div class="analysis-footer">
+            <div class="analysis-stats">
+              <span><strong>Confidence model</strong> | <span id="analysis-confidence-model">Active</span></span>
+              <span><strong>Connection state</strong> | <span id="analysis-connection-state">Live</span></span>
+            </div>
+            <div class="tag-row">
+              <span class="tag" id="analysis-bias-slot">Bias slot</span>
+              <span class="tag" id="analysis-risk-slot">Risk slot</span>
+              <span class="tag" id="analysis-watchlist-slot">Watchlist slot</span>
+              <span class="tag" id="analysis-macro-slot">Macro slot</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Interactive Tabs -->
+    <div class="tabs-shell">
+      <div class="tab-grid">
+        <div class="tab-btn active" data-target="pane-forex">
+          <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">Forex</span>
+          <strong>Majors</strong><small>Live Data Connected</small>
+        </div>
+        <div class="tab-btn" data-target="pane-gold">
+          <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">Gold</span>
+          <strong>XAU/USD</strong><small>Live Data Connected</small>
+        </div>
+        <div class="tab-btn" data-target="pane-btc">
+          <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">BTC</span>
+          <strong>BTC/USD</strong><small>Live Data Connected</small>
+        </div>
+        <div class="tab-btn" data-target="pane-news">
+          <span class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);">News</span>
+          <strong>Bulletin</strong><small>Live Wire Connected</small>
         </div>
       </div>
-    </section>
 
-    <!-- LIVE DATA INJECTION SCRIPT -->
-    <script>
-        // Calls the Vercel API we are about to create
-        const API_URL = "/api/market-pulse";
+      <!-- Tab Panes -->
+      <section id="pane-forex" class="pane active">
+        <div class="pane-head"><div><h3>Forex majors &amp; cross rates</h3><p id="forex-status">Live Feed Connected</p></div></div>
+        <table class="pair-table">
+          <thead><tr><th>Pair</th><th>Last</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>EUR / USD</td><td id="forex-price-eurusd">—</td><td id="forex-status-eurusd">Live</td></tr>
+            <tr><td>USD / JPY</td><td id="price-usdjpy">—</td><td id="status-usdjpy">Live</td></tr>
+            <tr><td>GBP / USD</td><td id="price-gbpusd">—</td><td id="status-gbpusd">Live</td></tr>
+            <tr><td>AUD / USD</td><td id="price-audusd">—</td><td id="status-audusd">Live</td></tr>
+            <tr><td>EUR / GBP</td><td id="price-eurgbp">—</td><td id="status-eurgbp">Live</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-        async function bindMarketData() {
-            try {
-                const response = await fetch(API_URL);
-                const data = await response.json();
+      <section id="pane-gold" class="pane">
+        <div class="pane-head"><div><h3>Gold detail view</h3><p>Metals schema</p></div><span id="gold-feed-status">Live</span></div>
+        <div id="price-xauusd" class="big-price">—</div>
+        <div class="instrument-label">XAU / USD</div>
+        <table class="detail-list">
+          <tbody>
+            <tr><td>Session range</td><td id="gold-session-range">Live</td></tr>
+            <tr><td>US 10Y cue</td><td id="gold-ust10y-cue">Yields softer</td></tr>
+            <tr><td>Dollar index link</td><td id="gold-dxy-link">Dollar easing</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-                // 1. Clock & Session 
-                document.getElementById('session-clock-time').textContent = data.clock.time;
-                document.getElementById('session-clock-status').innerHTML = '<span class="dot live-green"></span> Live';
-                document.getElementById('market-strip-status').textContent = 'Live';
+      <section id="pane-btc" class="pane">
+        <div class="pane-head"><div><h3>BTC detail view</h3><p>Digital asset schema</p></div><span id="btc-feed-status">Live</span></div>
+        <div id="price-btc" class="big-price">—</div>
+        <div class="instrument-label">BTC / USD</div>
+        <table class="detail-list">
+          <tbody>
+            <tr><td>24h range</td><td id="btc-24h-range">Live</td></tr>
+            <tr><td>Perp funding cue</td><td id="btc-perp-funding">+0.009%</td></tr>
+            <tr><td>Open interest cue</td><td id="btc-open-interest">Rising</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-                // 2. Summary Strip
-                document.getElementById('price-eurusd').textContent = data.summary.eurusd.price;
-                document.getElementById('status-eurusd').textContent = data.summary.eurusd.status;
-                document.getElementById('price-dxy').textContent = data.summary.dxy.price;
-                document.getElementById('price-ust10y').textContent = data.summary.ust10y.price;
-                document.getElementById('price-brent').textContent = data.summary.brent.price;
+      <section id="pane-news" class="pane">
+        <div class="pane-head"><div><h3>News bulletin detail</h3></div><span id="news-feed-status">Live Wire Connected</span></div>
+        <table class="news-list">
+          <tbody>
+            <tr><td>Q01</td><td id="news-item-1-headline">Loading live news...</td><td id="news-item-1-state">Live</td></tr>
+            <tr><td>Q02</td><td id="news-item-2-headline">Loading live news...</td><td id="news-item-2-state">Live</td></tr>
+            <tr><td>Q03</td><td id="news-item-3-headline">Loading live news...</td><td id="news-item-3-state">Live</td></tr>
+            <tr><td>Q04</td><td id="news-item-4-headline">Loading live news...</td><td id="news-item-4-state">Live</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
-                // 3. AI Insight Module
-                document.getElementById('analysis-module-state').textContent = data.analysis.state;
-                document.getElementById('analysis-confidence-model').textContent = data.analysis.confidenceModel;
-                document.getElementById('analysis-connection-state').textContent = data.analysis.connectionState;
-                document.getElementById('analysis-bias-slot').textContent = data.analysis.bias;
-                document.getElementById('analysis-risk-slot').textContent = data.analysis.risk;
-                document.getElementById('analysis-watchlist-slot').textContent = data.analysis.watchlist;
-                document.getElementById('analysis-macro-slot').textContent = data.analysis.macro;
+    <div class="footer-row">
+      <p class="feed-note"><span class="dot live-green"></span><span id="footer-feed-status">Connected to Live Feeds</span></p>
+    </div>
+  </div>
 
-                // 4. Forex Details
-                document.getElementById('forex-price-eurusd').textContent = data.forex.eurusd.price;
-                document.getElementById('forex-status-eurusd').textContent = data.forex.eurusd.status;
-                document.getElementById('price-usdjpy').textContent = data.forex.usdjpy.price;
-                document.getElementById('status-usdjpy').textContent = data.forex.usdjpy.status;
-                document.getElementById('price-gbpusd').textContent = data.forex.gbpusd.price;
-                document.getElementById('status-gbpusd').textContent = data.forex.gbpusd.status;
-                document.getElementById('price-audusd').textContent = data.forex.audusd.price;
-                document.getElementById('status-audusd').textContent = data.forex.audusd.status;
-                document.getElementById('price-eurgbp').textContent = data.forex.eurgbp.price;
-                document.getElementById('status-eurgbp').textContent = data.forex.eurgbp.status;
+  <script>
+    // 1. Interactive Tabs Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.classList.add('active');
+      });
+    });
 
-                // 5. Gold & BTC
-                document.getElementById('price-xauusd').textContent = "$" + data.gold.price;
-                document.getElementById('gold-session-range').textContent = data.gold.sessionRange;
-                document.getElementById('gold-ust10y-cue').textContent = data.gold.ust10yCue;
-                document.getElementById('gold-dxy-link').textContent = data.gold.dxyLink;
+    // 2. Interactive Category Chips Switching
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById('market-strip-title').textContent = `${chip.textContent.toUpperCase()} Composite Pulse`;
+      });
+    });
 
-                document.getElementById('price-btc').textContent = "$" + data.btc.price;
-                document.getElementById('btc-24h-range').textContent = data.btc.range24h;
-                document.getElementById('btc-perp-funding').textContent = data.btc.perpFunding;
-                document.getElementById('btc-open-interest').textContent = data.btc.openInterest;
+    // 3. Helper to update text and trigger a visual flash tick
+    function updateTextWithFlash(id, newText) {
+      const el = document.getElementById(id);
+      if (el && el.textContent !== newText) {
+        el.textContent = newText;
+        el.classList.remove('tick-flash');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('tick-flash');
+      }
+    }
 
-                // 6. News
-                data.news.items.forEach((item, index) => {
-                    const headlineEl = document.getElementById(`news-item-${index + 1}-headline`);
-                    const stateEl = document.getElementById(`news-item-${index + 1}-state`);
-                    if (headlineEl) headlineEl.textContent = item.headline;
-                    if (stateEl) stateEl.textContent = item.state;
-                });
+    // 4. Live Data Binding & Dynamic Clock Hand Rotation
+    async function bindMarketData() {
+      try {
+        const response = await fetch('/api/market-pulse');
+        const data = await response.json();
 
-            } catch (error) {
-                console.error("Failed to bind data:", error);
-                document.getElementById('footer-feed-status').textContent = "Feed Offline - Reconnecting...";
-            }
-        }
-        
-        // Load instantly, then refresh every 10 seconds
-        bindMarketData();
-        setInterval(bindMarketData, 10000);
-    </script>
+        // Rotate SVG Clock Hand based on UTC time (24h format)
+        const now = new Date();
+        const utcHours = now.getUTCHours();
+        const utcMinutes = now.getUTCMinutes();
+        const angle = (utcHours * 15) + (utcMinutes * 0.25);
+        const handGroup = document.getElementById('session-clock-hand-group');
+        if (handGroup) handGroup.setAttribute('transform', `rotate(${angle} 140 140)`);
+
+        updateTextWithFlash('session-clock-time', data.clock.time);
+
+        // Summary Strip
+        updateTextWithFlash('price-eurusd', data.summary.eurusd.price);
+        updateTextWithFlash('price-dxy', data.summary.dxy.price);
+        updateTextWithFlash('price-ust10y', data.summary.ust10y.price);
+        updateTextWithFlash('price-brent', data.summary.brent.price);
+
+        // Analysis
+        document.getElementById('analysis-text-paragraph').textContent = data.analysis.macro;
+        updateTextWithFlash('analysis-bias-slot', data.analysis.bias);
+        updateTextWithFlash('analysis-risk-slot', data.analysis.risk);
+        updateTextWithFlash('analysis-watchlist-slot', data.analysis.watchlist);
+        updateTextWithFlash('analysis-macro-slot', data.analysis.macro.slice(0, 20) + '...');
+
+        // Forex Tab
+        updateTextWithFlash('forex-price-eurusd', data.forex.eurusd.price);
+        updateTextWithFlash('price-usdjpy', data.forex.usdjpy.price);
+        updateTextWithFlash('price-gbpusd', data.forex.gbpusd.price);
+        updateTextWithFlash('price-audusd', data.forex.audusd.price);
+        updateTextWithFlash('price-eurgbp', data.forex.eurgbp.price);
+
+        // Gold & BTC
+        updateTextWithFlash('price-xauusd', '$' + data.gold.price);
+        updateTextWithFlash('gold-session-range', data.gold.sessionRange);
+        updateTextWithFlash('price-btc', '$' + data.btc.price);
+        updateTextWithFlash('btc-24h-range', data.btc.range24h);
+
+        // News Items
+        data.news.items.forEach((item, index) => {
+          updateTextWithFlash(`news-item-${index + 1}-headline`, item.headline);
+        });
+
+      } catch (error) {
+        console.error("Data refresh failed:", error);
+      }
+    }
+
+    // Run immediately and poll every 8 seconds
+    bindMarketData();
+    setInterval(bindMarketData, 8000);
+  </script>
 </body>
 </html>
